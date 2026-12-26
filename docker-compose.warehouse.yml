@@ -1,0 +1,15 @@
+services:
+  warehouse-db:
+    image: postgres:16
+    container_name: power-db
+    environment:
+      POSTGRES_USER: power
+      POSTGRES_PASSWORD: power
+      POSTGRES_DB: power
+    ports:
+      - "5434:5432"
+    volumes:
+      - power-pgdata:/var/lib/postgresql/data
+
+volumes:
+  power-pgdata:
