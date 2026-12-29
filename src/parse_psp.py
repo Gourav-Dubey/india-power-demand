@@ -7,7 +7,7 @@ column or the table itself is missing, we stop instead of loading wrong data.
 import logging
 import re
 import sys
-from datetime import date
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -75,14 +75,19 @@ def map_columns(table, name_col):
 
 
 def check_report_date(pdf, expected: date):
-    """The cover letter says 'for the date 25.12.2026'."""
-    text = pdf.pages[0].extract_text() or ""
-    m = re.search(r"for the date\s+(\d{2})\.(\d{2})\.(\d{4})", text)
+    """'Date of Reporting: 26-Dec-2026' means the data is for 25 Dec.
+
+    The cover letter also has the date, but some PDFs (7 Aug 2026) come
+    without that page, so we use this line from the tables page.
+    """
+    text = "\n".join(p.extract_text() or "" for p in pdf.pages[:2])
+    m = re.search(r"Date of Reporting:\s*(\d{1,2}-[A-Za-z]{3}-\d{4})", text)
     if not m:
-        raise LayoutChangedError("report date not found on page 1")
-    dd, mm, yyyy = map(int, m.groups())
-    if date(yyyy, mm, dd) != expected:
-        raise ValueError(f"PDF is for {date(yyyy, mm, dd)}, expected {expected}")
+        raise LayoutChangedError("'Date of Reporting' not found")
+    reporting_day = datetime.strptime(m.group(1), "%d-%b-%Y").date()
+    found = reporting_day - timedelta(days=1)
+    if found != expected:
+        raise ValueError(f"PDF is for {found}, expected {expected}")
 
 
 def parse_psp(pdf_path, report_date: date) -> pd.DataFrame:

@@ -46,6 +46,8 @@ ALIASES = {
     "west bengal": "WB", "sikkim": "SK", "dvc": "DVC",
     "arunachal pradesh": "AR", "assam": "AS", "manipur": "MN",
     "meghalaya": "ML", "mizoram": "MZ", "nagaland": "NL", "tripura": "TR",
+    "j&k(ut) &": "JK", "andhra": "AP", "arunachal": "AR",
+
 }
 
 

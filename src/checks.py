@@ -4,6 +4,7 @@ Data quality checks. Errors stop the pipeline; warnings are only logged.
 import logging
 
 import pandas as pd
+from src.states import STATES
 
 log = logging.getLogger(__name__)
 
@@ -25,10 +26,9 @@ def validate(df: pd.DataFrame, previous: pd.DataFrame | None = None) -> list[str
 
     # 1. completeness
     n_states = df["state_code"].nunique()
-    if n_states < 30:
-        errors.append(f"only {n_states} states parsed (expected 34)")
-    if "MP" not in set(df["state_code"]):
-        errors.append("Madhya Pradesh row missing")
+    missing = sorted(set(STATES) - set(df["state_code"]))
+    if missing:
+        errors.append(f"{len(missing)} states missing: {missing}")
     if df["state_code"].duplicated().any():
         errors.append("duplicate state rows")
 
