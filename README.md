@@ -159,6 +159,8 @@ sql/02_views.sql          analytics views
 - Airflow runs on a laptop, so new days load only while it is on.
 - The hourly retry for late reports has not yet been needed in a real run.
 - The database password is a local default, not meant for a public server.
+- Grid-India also publishes each report as an .xls file. Using it as the main
+  source would be simpler; this project reads the PDF.
 
 ## Data source
 
